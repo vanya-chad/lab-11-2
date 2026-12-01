@@ -1,51 +1,37 @@
-import numpy as np
+import pandas as pd
 
-print("--- Задание 1: Первый массив ---")
-numbers = [3, 7, 1, 9, 4]
-arr = np.array(numbers)
-print(type(arr))
-print(arr.shape)
-print(arr.size)
-print(arr)
+print("--- Задание 1: DataFrame «База игроков» ---")
+players = {
+    "name":   ["Arthas", "Jaina", "Thrall", "Sylvanas", "Illidan", "Anduin"],
+    "level":  [60, 45, 52, 78, 71, 33],
+    "klass":  ["Воин", "Маг", "Шаман", "Лучник", "Демонолог", "Паладин"],
+    "donate": [500, 1200, 300, 2400, 1800, 150]
+}
+df = pd.DataFrame(players)
+print(df.head(2))
 
-print("\n--- Задание 2: Перевод температур ---")
-celsius = np.array([0, 10, 20, 30, 40])
-fahrenheit = celsius * 9 / 5 + 32
-print("Цельсии:   ", celsius)
-print("Фаренгейты:", fahrenheit)
+print("\n--- Задание 2: CSV (запись и чтение) ---")
+df.to_csv("dataset.csv", index=False, encoding="utf-8")
+df2 = pd.read_csv("dataset.csv", encoding="utf-8")
+df2.info()
 
-print("\n--- Задание 3: Статистика ---")
-times = np.array([120, 95, 88, 102, 77, 110, 85])
-print("Среднее время:     ", np.mean(times))
-print("Максимум:          ", np.max(times))
-print("Минимум:           ", np.min(times))
-print("Станд. отклонение: ", np.std(times))
-print("Сумма:             ", np.sum(times))
+print("\n--- Задание 3: Фильтрация (level > 50 и klass == 'Маг') ---")
+result = df[(df["level"] > 50) & (df["klass"] == "Маг")]
+print(result)
 
-print("\n--- Задание 4: Матрица весов ---")
-weights = np.array([[0.1, 0.2, 0.3],
-                    [0.4, 0.5, 0.6],
-                    [0.7, 0.8, 0.9]])
-print("Матрица:\n", weights)
-print("Первая строка:     ", weights[0, :])
-print("Последний столбец: ", weights[:, -1])
-print("Элемент [1][2]:    ", weights[1, 2])
+print("\n--- Задание 4: Сортировка по донатам ---")
+top = df.sort_values("donate", ascending=False)
+print(top.head(3))
 
-print("\n--- Задание 5: Маска (числа > 50) ---")
-randoms = np.random.randint(1, 101, size=100)
-mask = randoms > 50
-big = randoms[mask]
-print("Всего чисел:      ", randoms.size)
-print("Чисел больше 50:  ", big.size)
-print("Отобранные числа: ", big)
+print("\n--- Задание 5: Новая колонка tax ---")
+df["tax"] = df["donate"] * 0.13
+print(df[["name", "donate", "tax"]].head(3))
 
-print("\n--- Задание 6: Оценки студентов ---")
-grades = np.array([[5, 4, 3],
-                   [4, 4, 5],
-                   [3, 5, 5],
-                   [4, 3, 4],
-                   [5, 5, 4]])
-by_student = grades.mean(axis=1)
-by_subject = grades.mean(axis=0)
-print("Средний балл каждого студента:", by_student)
-print("Средний балл по предметам:    ", by_subject)
+print("\n--- Задание 6: Группировка по классу ---")
+avg = df.groupby("klass")["donate"].mean()
+print(avg)
+
+print("\n--- Задание 7: Сохранение rich_players.csv ---")
+rich = df[df["level"] > 50]
+rich.to_csv("rich_players.csv", index=False, encoding="utf-8")
+print("Сохранено:", len(rich), "строк")
