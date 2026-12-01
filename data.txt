@@ -1,0 +1,3 @@
+GolubKin;1200;500,150
+FrostMiron;800;100,50,25
+ShadowStorm;1500;1000
